@@ -1,7 +1,7 @@
 
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
-from .views import AnalysisViewSet, register, login_view, logout_view, analyze_startup, market_intelligence
+from .views import AnalysisViewSet, register, login_view, logout_view, analyze_startup, market_intelligence, download_report
 
 router = DefaultRouter()
 router.register(r'analyses', AnalysisViewSet, basename='analysis')
@@ -13,4 +13,5 @@ urlpatterns = [
     path('logout/', logout_view, name='logout'),
     path('analyze/', analyze_startup, name='analyze'),
     path('market-intel/', market_intelligence, name='market_intelligence'),
+    path('report/<str:analysis_id>/download/', download_report, name='download_report'),
 ]

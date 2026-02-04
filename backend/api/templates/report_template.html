@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <title>{{ analysis.title }} - Investra Raporu</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 20mm;
+
+            @bottom-center {
+                content: "Sayfa " counter(page);
+                font-family: 'Helvetica', sans-serif;
+                font-size: 10pt;
+                color: #64748b;
+            }
+        }
+
+        body {
+            font-family: 'Helvetica', sans-serif;
+            color: #1e293b;
+            line-height: 1.6;
+        }
+
+        /* Table Layout for Header (xhtml2pdf replacement for flex) */
+        .header-table {
+            width: 100%;
+            border-bottom: 2px solid #06b6d4;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            font-size: 24pt;
+            font-weight: 900;
+            text-transform: uppercase;
+            color: #0f172a;
+        }
+
+        .logo span {
+            color: #06b6d4;
+        }
+
+        .meta {
+            text-align: right;
+            font-size: 10pt;
+            color: #64748b;
+        }
+
+        h1 {
+            font-size: 20pt;
+            color: #0f172a;
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            font-size: 14pt;
+            color: #06b6d4;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 10px;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .summary-box {
+            background-color: #f8fafc;
+            border-left: 5px solid #06b6d4;
+            padding: 20px;
+            margin-bottom: 30px;
+            font-style: italic;
+            font-size: 11pt;
+            color: #334155;
+        }
+
+        .grid {
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        /* xhtml2pdf uses standard table cells */
+        .metric-box {
+            background-color: #f1f5f9;
+            padding: 15px;
+            text-align: center;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            /* Note: border-radius support is limited in xhtml2pdf */
+        }
+
+        .metric-label {
+            font-size: 9pt;
+            text-transform: uppercase;
+            color: #64748b;
+            font-weight: bold;
+            display: block;
+        }
+
+        .metric-value {
+            font-size: 16pt;
+            font-weight: 900;
+            color: #0f172a;
+        }
+
+        .chart-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .swot-grid {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .swot-cell {
+            width: 50%;
+            padding: 15px;
+            border: 1px solid #e2e8f0;
+            vertical-align: top;
+        }
+
+        .swot-title {
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            font-size: 10pt;
+        }
+
+        .badge-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .badge-list li {
+            margin-bottom: 5px;
+            font-size: 9pt;
+            position: relative;
+            padding-left: 15px;
+        }
+
+        .badge-list li::before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: #06b6d4;
+        }
+
+        .footer {
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+            text-align: center;
+            font-size: 9pt;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+
+<body>
+    <table class="header-table">
+        <tr>
+            <td class="logo">Investra <span>Core</span></td>
+            <td class="meta">
+                <div>Rapor ID: #{{ analysis.id|slice:":8" }}</div>
+                <div>Tarih: {{ date }}</div>
+            </td>
+        </tr>
+    </table>
+
+    <h1>{{ analysis.title }}</h1>
+
+    <div class="summary-box">
+        "{{ analysis.result.executiveSummary }}"
+    </div>
+
+    <table class="grid">
+        <tr>
+            <td class="col" style="width: 50%; vertical-align: top; padding-right: 10px;">
+                <h2>Finansal Görünüm</h2>
+                <div class="metric-box">
+                    <span class="metric-label">Değerleme Aralığı</span>
+                    <span class="metric-value">{{ analysis.result.valuationRange }}</span>
+                </div>
+                <div class="metric-box">
+                    <span class="metric-label">Hedef Pazar (TAM 2025)</span>
+                    <span class="metric-value">{{ analysis.result.tam2025 }}</span>
+                </div>
+                <div class="metric-box">
+                    <span class="metric-label">Burn Rate Faktörü</span>
+                    <span class="metric-value"
+                        style="color: {% if 'Risk' in analysis.result.burnRateFactor %}#ef4444{% else %}#10b981{% endif %}">
+                        {{ analysis.result.burnRateFactor }}
+                    </span>
+                </div>
+            </td>
+            <td class="col" style="width: 50%; vertical-align: top; padding-left: 10px;">
+                <h2>Vektör Matrisi</h2>
+                {% if chart %}
+                <div class="chart-container">
+                    <img src="data:image/png;base64,{{ chart }}" alt="Analiz Grafiği"
+                        style="width: 300px; height: auto;">
+                </div>
+                {% else %}
+                <p>Grafik oluşturulamadı.</p>
+                {% endif %}
+            </td>
+        </tr>
+    </table>
+
+    <h2>SWOT Analizi</h2>
+    <table class="swot-grid">
+        <tr>
+            <td class="swot-cell">
+                <div class="swot-title" style="color: #10b981">Güçlü Yönler</div>
+                <ul class="badge-list">
+                    {% for item in analysis.result.swot.strengths %}
+                    <li>{{ item }}</li>
+                    {% endfor %}
+                </ul>
+            </td>
+            <td class="swot-cell">
+                <div class="swot-title" style="color: #f59e0b">Zayıf Yönler</div>
+                <ul class="badge-list">
+                    {% for item in analysis.result.swot.weaknesses %}
+                    <li>{{ item }}</li>
+                    {% endfor %}
+                </ul>
+            </td>
+        </tr>
+        <tr>
+            <td class="swot-cell">
+                <div class="swot-title" style="color: #3b82f6">Fırsatlar</div>
+                <ul class="badge-list">
+                    {% for item in analysis.result.swot.opportunities %}
+                    <li>{{ item }}</li>
+                    {% endfor %}
+                </ul>
+            </td>
+            <td class="swot-cell">
+                <div class="swot-title" style="color: #ef4444">Tehditler</div>
+                <ul class="badge-list">
+                    {% for item in analysis.result.swot.threats %}
+                    <li>{{ item }}</li>
+                    {% endfor %}
+                </ul>
+            </td>
+        </tr>
+    </table>
+
+    <h2>Unit Economics</h2>
+    <table class="grid">
+        <tr>
+            <td class="col" style="width: 50%; padding-right: 10px;">
+                <div class="metric-box">
+                    <span class="metric-label">CAC</span>
+                    <span class="metric-value">{{ analysis.result.unitEconomics.cac }}</span>
+                </div>
+            </td>
+            <td class="col" style="width: 50%; padding-left: 10px;">
+                <div class="metric-box">
+                    <span class="metric-label">LTV</span>
+                    <span class="metric-value">{{ analysis.result.unitEconomics.ltv }}</span>
+                </div>
+            </td>
+        </tr>
+    </table>
+
+    <div class="footer">
+        Bu rapor Investra AI tarafından oluşturulmuştur. Yatırım tavsiyesi değildir.<br>
+        © 2026 Investra Inc.
+    </div>
+</body>
+
+</html>

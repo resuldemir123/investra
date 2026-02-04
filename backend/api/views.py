@@ -203,3 +203,51 @@ def market_intelligence(request):
     except Exception as e:
         print(f"Market Intel Error: {e}")
         return Response({"error": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+from django.http import HttpResponse
+from django.template.loader import render_to_string
+from django.shortcuts import get_object_or_404
+from xhtml2pdf import pisa
+from .utils import generate_chart
+from datetime import datetime
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def download_report(request, analysis_id):
+    # 1. Get Analysis
+    # Ensure user owns it
+    analysis = get_object_or_404(Analysis, id=analysis_id, user=request.user)
+    
+    # 2. Generate Chart (Backend)
+    # Extract scores for radar chart
+    try:
+        scores = analysis.result.get('scores', {})
+        industry_avg = analysis.result.get('industryAverage', None)
+        chart_base64 = generate_chart(scores, industry_avg)
+    except Exception as e:
+        print(f"Chart error: {e}")
+        chart_base64 = None
+
+    # 3. Render HTML Template
+    context = {
+        'analysis': analysis,
+        'date': datetime.now().strftime("%d.%m.%Y"),
+        'chart': chart_base64
+    }
+    
+    html_string = render_to_string('report_template.html', context)
+    
+    # 4. Generate PDF using xhtml2pdf
+    response = HttpResponse(content_type='application/pdf')
+    filename = f"Investra_Report_{analysis.id[:8]}.pdf"
+    response['Content-Disposition'] = f'inline; filename="{filename}"'
+    
+    # Create the PDF
+    pisa_status = pisa.CreatePDF(
+       html_string, dest=response
+    )
+    
+    if pisa_status.err:
+       return HttpResponse('PDF oluşturulurken hata meydan geldi: <pre>' + html_string + '</pre>')
+       
+    return response

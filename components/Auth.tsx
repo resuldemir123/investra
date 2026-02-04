@@ -1,7 +1,7 @@
-
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { Rocket, Mail, Lock, User, ArrowRight, Github, Loader2, AlertCircle } from 'lucide-react';
+import { Rocket, Mail, Lock, User, AlertCircle, Github, Loader2 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 export const Auth: React.FC = () => {
     const [isLogin, setIsLogin] = useState(true);
@@ -12,6 +12,7 @@ export const Auth: React.FC = () => {
     const [error, setError] = useState<string | null>(null);
 
     const { login, register } = useAuth();
+    const navigate = useNavigate();
 
     const handleAuth = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -24,6 +25,7 @@ export const Auth: React.FC = () => {
             } else {
                 await register(name, email, password);
             }
+            navigate('/dashboard');
         } catch (err: any) {
             console.error(err);
             setError(isLogin ?
