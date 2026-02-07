@@ -156,13 +156,24 @@
             font-size: 9pt;
             color: #94a3b8;
         }
+
+        .text-danger {
+            color: #ef4444;
+        }
+
+        .text-success {
+            color: #10b981;
+        }
     </style>
 </head>
 
 <body>
     <table class="header-table">
         <tr>
-            <td class="logo">Investra <span>Core</span></td>
+            <td class="logo">
+                <img src="{{ logo_path }}" style="height: 50px; vertical-align: middle;">
+                <span style="vertical-align: middle;">Investra <span>Core</span></span>
+            </td>
             <td class="meta">
                 <div>Rapor ID: #{{ analysis.id|slice:":8" }}</div>
                 <div>Tarih: {{ date }}</div>
@@ -190,8 +201,8 @@
                 </div>
                 <div class="metric-box">
                     <span class="metric-label">Burn Rate Faktörü</span>
-                    <span class="metric-value"
-                        style="color: {% if 'Risk' in analysis.result.burnRateFactor %}#ef4444{% else %}#10b981{% endif %}">
+                    <span
+                        class="metric-value {% if 'Risk' in analysis.result.burnRateFactor %}text-danger{% else %}text-success{% endif %}">
                         {{ analysis.result.burnRateFactor }}
                     </span>
                 </div>

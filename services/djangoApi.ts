@@ -70,7 +70,7 @@ export const api = {
         if (!res.ok) return [];
         const data = await res.json();
         return data.map((item: any) => ({
-            id: item.id,
+            id: String(item.id),
             timestamp: new Date(item.created_at).getTime(),
             title: item.title,
             summary: item.summary,

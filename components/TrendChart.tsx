@@ -31,7 +31,7 @@ interface TrendChartProps {
   }[];
 }
 
-const TrendChart: React.FC<TrendChartProps> = ({ projections }) => {
+const TrendChart = React.forwardRef<any, TrendChartProps>(({ projections }, ref) => {
   // Helper to extract numeric values for chart
   const extractValue = (str: string) => {
     const match = str.match(/[\d.]+/);
@@ -81,7 +81,9 @@ const TrendChart: React.FC<TrendChartProps> = ({ projections }) => {
     },
   };
 
-  return <Line data={data} options={options} />;
-};
+  return <Line ref={ref} data={data} options={options as any} />;
+});
+
+TrendChart.displayName = 'TrendChart';
 
 export default TrendChart;

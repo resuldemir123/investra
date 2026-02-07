@@ -35,7 +35,7 @@ interface ComparativeChartProps {
   };
 }
 
-const ComparativeChart: React.FC<ComparativeChartProps> = ({ scores, industryAverage }) => {
+const ComparativeChart = React.forwardRef<any, ComparativeChartProps>(({ scores, industryAverage }, ref) => {
   const data = {
     labels: ['Pazar', 'Ekip', 'Ürün', 'Finans'],
     datasets: [
@@ -88,7 +88,9 @@ const ComparativeChart: React.FC<ComparativeChartProps> = ({ scores, industryAve
     },
   };
 
-  return <Bar data={data} options={options} />;
-};
+  return <Bar ref={ref} data={data} options={options as any} />;
+});
+
+ComparativeChart.displayName = 'ComparativeChart';
 
 export default ComparativeChart;

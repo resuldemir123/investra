@@ -59,16 +59,24 @@ def analyze_startup(request):
 
     model = genai.GenerativeModel('gemini-flash-latest')
     prompt = f"""
-    Sen profesyonel bir Venture Capital (VC) analisti ve stratejistisin. Aşağıdaki girişim özetini derinlemesine analiz et ve akademik frameworkleri (SWOT, Unit Economics, PESTEL) kullanarak yapılandırılmış bir rapor sun:
+    Sen profesyonel bir Venture Capital (VC) analisti ve stratejistisin. Aşağıdaki girişim özetini derinlemesine analiz et ve akademik frameworkleri (SWOT, Unit Economics, PESTEL) kullanarak yapılandırılmış bir rapor sun.
     
+    ÖNEMLİ:
+    1. Raporunun "taranabilir" (scannable) olması için maddeli yapılar kullan.
+    2. PROFESYONEL DİL: "Yüksek ihtimalle", "Bence" gibi ifadeler YASAKTIR. Bunlar yerine "Veri setine göre projekte edilen", "Kritik eşik", "Stratejik kaldıraç", "Birim ekonomisi dinamikleri" gibi kurumsal finans terminolojisi kullan.
+    
+    - SWOT Analizini; Bulgular (Strengths), Riskler (Weaknesses), Fırsatlar, Tehditler şeklinde kurgula.
+    - Her bölüm için MÜMKÜNSE MAKSİMUM 3 maddelik (bullet point) en çarpıcı analizlerini yaz.
+    
+    Girişim Özeti:
     "{summary}"
     
     Yanıtı sadece bu JSON formatında ver:
     {{
-      "executiveSummary": "Yatırımcı tezi ve kısa özet",
-      "valuationRange": "Tahmini değerleme aralığı (Dolar bazında)",
-      "burnRateFactor": "Optimize Edilmiş / Riskli / Verimli",
-      "tam2025": "Hedef pazar büyüklüğü",
+      "executiveSummary": "Yatırımcı tezi ve kısa özet (Maksimum 3 cümle)",
+      "valuationRange": "Tahmini değerleme aralığı (Örn: $2M - $2.5M)",
+      "burnRateFactor": "Optimize Edilmiş / Riskli / Verimli (Seç birini)",
+      "tam2025": "Hedef pazar büyüklüğü (TAM 2025)",
       "scores": {{
         "market": 0-100,
         "team": 0-100,
@@ -89,18 +97,18 @@ def analyze_startup(request):
         {{"year": "2029", "marketSize": "Değer"}}
       ],
       "swot": {{
-        "strengths": ["Güçlü yön 1"],
-        "weaknesses": ["Zayıf yön 1"],
-        "opportunities": ["Fırsat 1"],
-        "threats": ["Tehdit 1"]
+        "strengths": ["Bulgu 1", "Bulgu 2", "Bulgu 3"],
+        "weaknesses": ["Risk 1", "Risk 2", "Risk 3"],
+        "opportunities": ["Fırsat 1", "Fırsat 2", "Fırsat 3"],
+        "threats": ["Tehdit 1", "Tehdit 2", "Tehdit 3"]
       }},
       "unitEconomics": {{
-        "cac": "Müşteri Edinme Maliyeti Tahmini",
-        "ltv": "Müşteri Yaşam Boyu Değeri Tahmini",
-        "payback": "Geri Dönüş Süresi",
-        "ratio": "LTV/CAC Oranı Tahmini"
+        "cac": "CAC Tahmini",
+        "ltv": "LTV Tahmini",
+        "payback": "Geri Dönüş (Ay)",
+        "ratio": "Oran (Örn: 3:1)"
       }},
-      "strategicAdvice": ["Stratejik öneri 1"]
+      "strategicAdvice": ["Stratejik Öneri 1", "Stratejik Öneri 2", "Stratejik Öneri 3"]
     }}
     """
     
@@ -229,10 +237,12 @@ def download_report(request, analysis_id):
         chart_base64 = None
 
     # 3. Render HTML Template
+    logo_path = str(settings.BASE_DIR / 'api' / 'static' / 'Investra.jpg')
     context = {
         'analysis': analysis,
         'date': datetime.now().strftime("%d.%m.%Y"),
-        'chart': chart_base64
+        'chart': chart_base64,
+        'logo_path': logo_path
     }
     
     html_string = render_to_string('report_template.html', context)

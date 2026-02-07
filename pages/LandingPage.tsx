@@ -100,10 +100,6 @@ export const LandingPage: React.FC = () => {
                                 <ArrowRight size={20} className="group-hover:translate-x-2 transition-transform" />
                             </span>
                         </button>
-                        <button className="px-12 py-5 rounded-2xl font-bold text-lg bg-white/5 backdrop-blur-xl border border-white/10 hover:bg-white/10 hover:border-white/20 transition-all duration-300 flex items-center gap-3">
-                            <Star size={20} />
-                            Demo İzle
-                        </button>
                     </div>
 
                     {/* Floating stats */}

@@ -1,0 +1,64 @@
+Investra projenin vizyonunu gerçeğe dönüştürecek olan o 3 ana fazı, bir yazılımcı perspektifiyle, kod mimarisi ve mantıksal akış çerçevesinde tek tek detaylandırıyorum.
+
+---
+
+## 🏗️ Faz 1: Veri Derinliği (Data Enrichment)
+
+Bu aşama, uygulamanın "statik" bir form olmaktan çıkıp, dış dünyayla konuşan bir "istihbarat merkezi" haline geldiği evredir.
+
+### **1. Veri Kaynağı Entegrasyonu**
+
+* **API Katmanı:** Django tarafında bir `MarketService` oluşturmalısın. Bu servis; **Crunchbase**, **RapidAPI** (startup data segmentleri) veya **LinkedIn** verilerini çeker.
+* **Hibrit Veri Yapısı:** Kullanıcı projesini anlatırken (örn: "Yapay zeka tabanlı lojistik") sistem arka planda bu anahtar kelimelerle pazar taraması yapar.
+
+### **2. RAG (Retrieval-Augmented Generation) Mimari Kurulumu**
+
+* **Vector Database:** Çekilen binlerce satırlık pazar verisini (örn: "2025 SaaS yatırım raporu") doğrudan Gemini'ye atamazsın (token limiti ve maliyet). Bunun yerine **Pinecone** veya **PostgreSQL (pgvector)** kullanarak bu verileri "vektör" olarak saklarsın.
+* **Anlamsal Arama:** Kullanıcı analiz başlattığında, sistem veritabanından sadece *o proje ile ilgili* pazar verilerini seçer ve Gemini'ye: *"İşte kullanıcının projesi ve işte bu proje ile ilgili güncel pazar verileri. Bunları kıyaslayarak bir rapor yaz."* der.
+
+---
+
+## 🧠 Faz 2: İnteraktiflik & Agentic AI (Interactive Reasoning)
+
+Bu aşama, kullanıcının raporu sadece okumasını değil, raporla "tartışmasını" sağlar.
+
+### **1. Chat-with-Report (Raporla Sohbet)**
+
+* **Context Persistence:** Gemini API'nin `history` özelliğini kullanarak, oluşturulan analiz raporunu bir "sohbet bağlamı" haline getirirsin.
+* **What-if Senaryoları:** Kullanıcı, "Pazarlama bütçesini %30 kısıp Ar-Ge'ye aktarırsam ne olur?" diye sorduğunda, AI finansal modeli (React üzerindeki state'i) tekrar hesaplar ve sonucu canlı olarak grafikte günceller.
+
+### **2. Multi-Agent (Çoklu Ajan) Sistemi**
+
+* Tek bir prompt yerine uzmanlaşmış ajanlar kurgularsın:
+* **Ajan A (The Skeptic):** Projenin zayıf yanlarını bulmaya çalışan "Kötü Polis" yatırımcı.
+* **Ajan B (The Visionary):** Projenin gelecekteki potansiyelini pazar trendleriyle birleştiren "İyimser" uzman.
+
+
+* Bu iki ajanın tartışmasını kullanıcıya bir "Yatırım Komitesi Özeti" olarak sunarsın.
+
+---
+
+## 🔌 Faz 3: Entegrasyon & Otomasyon (The Ecosystem)
+
+Bu son aşama, Investra'yı kullanıcının iş akışının ayrılmaz bir parçası yapar.
+
+### **1. Export & Raporlama Otomasyonu**
+
+* **Kurumsal PDF:** Sadece metin değil, **Chart.js** grafiklerini sunucu tarafında (Node.js veya Python ile) render ederek profesyonel, "Investment Memo" formatında PDF'ler oluşturursun.
+* **E-posta Entegrasyonu:** Analiz bitince yatırımcıya veya kurucuya otomatik "Stratejik Özet" maili gönderilir.
+
+### **2. Webhook ve Harici Bağlantılar**
+
+* **Slack/Discord:** Girişimin finansal durumunda kritik bir değişim (örn: nakit bitiş süresinin -runway- kritik seviyeye gelmesi) tespit edildiğinde ekiplere uyarı gönderilir.
+* **Notion Entegrasyonu:** Oluşturulan tüm stratejik yol haritalarının otomatik olarak kullanıcının Notion çalışma alanına bir sayfa olarak aktarılması sağlanır.
+
+---
+
+### **Özetle İş Akışın Şöyle Olmalı:**
+
+1. **Girdi:** Kullanıcı veriyi girer.
+2. **Zenginleştirme (Faz 1):** Sistem dış dünyadan benzer verileri çeker.
+3. **Analiz (Faz 2):** AI bu verileri yorumlar ve kullanıcıyla interaktif tartışır.
+4. **Sonuç (Faz 3):** Rapor kurumsal bir dokümana dönüşür ve gerekli araçlara dağıtılır.
+
+**Geliştirmeye hangisinden başlamak istersin? İstersen Faz 1 için pazar verilerini vektör tabanına kaydedecek örnek bir Python/Django fonksiyonu yazabiliriz.**

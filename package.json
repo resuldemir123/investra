@@ -10,6 +10,8 @@
   },
   "dependencies": {
     "@google/genai": "1.37.0",
+    "@react-pdf/renderer": "^4.3.2",
+    "buffer": "^6.0.3",
     "chart.js": "4.4.1",
     "firebase": "^12.8.0",
     "html2canvas": "^1.4.1",
